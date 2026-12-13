@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生きもので出身地あて</title>
+<style>
+body{
+  margin:0; padding:14px 12px 40px;
+  background:#efece3;
+  color:#1c1c1a;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,"MS PGothic",sans-serif;
+  font-size:15px; line-height:1.75;
+  -webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#page{max-width:600px;margin:0 auto;background:#fdfcf8;border:1px solid #b9b3a3;padding:16px 15px 20px}
+ 
+h1{font-size:19px;margin:0;padding-bottom:6px;border-bottom:3px double #b9b3a3;letter-spacing:.02em}
+.sub{font-size:12.5px;color:#6a675d;margin:5px 0 0}
+.since{font-size:11px;color:#8a8679;margin:2px 0 18px}
+ 
+h2{font-size:14px;margin:22px 0 8px;padding-left:7px;border-left:5px solid #4a7a5c;font-weight:bold}
+p{margin:0 0 10px}
+.note{font-size:12.5px;color:#64615a}
+ul.ex{margin:0 0 12px;padding-left:1.2em;font-size:13.5px}
+ul.ex li{margin:2px 0}
+hr{border:0;border-top:1px dashed #cdc7b8;margin:18px 0}
+ 
+/* ボタン */
+button{font-family:inherit;cursor:pointer}
+.b{display:block;width:100%;padding:12px 10px;margin-top:7px;font-size:16px;
+   background:#fff;border:1px solid #8c8676;color:#1c1c1a;border-radius:2px}
+.b:active{background:#efece3}
+.b.yes{background:#e7efe6;border-color:#4a7a5c;font-weight:bold}
+.b.go{background:#4a7a5c;border-color:#36604a;color:#fff;font-weight:bold;font-size:16px;padding:13px}
+.b.sm{font-size:13.5px;padding:9px;margin-top:6px}
+.txt{background:none;border:0;padding:3px 0;font-size:12.5px;color:#555;text-decoration:underline}
+ 
+/* 質問 */
+#qbox{border:1px solid #c6c0b0;background:#fff;padding:14px 13px}
+.status{font-size:12px;color:#6a675d;display:flex;justify-content:space-between;margin-bottom:6px}
+.gauge{height:9px;border:1px solid #b9b3a3;background:#f3f1ea;margin-bottom:14px}
+.gauge i{display:block;height:100%;background:#4a7a5c}
+.qno{font-weight:bold;font-size:13px;color:#4a7a5c}
+.q{font-size:18px;line-height:1.6;font-weight:bold;margin:2px 0 0}
+.qh{font-size:12.5px;color:#64615a;margin:8px 0 0;background:#f6f4ed;border:1px solid #e2ddd0;padding:7px 9px}
+.row{display:flex;justify-content:space-between;margin-top:12px}
+ 
+/* 結果 */
+.ans{text-align:center;padding:10px 0 4px;border-bottom:1px dashed #cdc7b8;margin-bottom:12px}
+.ans .lab{font-size:12px;color:#6a675d}
+.ans .pref{font-size:34px;font-weight:bold;letter-spacing:.04em;margin:2px 0}
+.ans .reg{font-size:12px;color:#6a675d}
+.conf{font-size:13px;margin-bottom:4px}
+.conf b{font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+td{padding:4px 0;border-bottom:1px dotted #d6d0c2}
+td.p{text-align:right;color:#64615a;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul.key{margin:0;padding-left:0;list-style:none;font-size:13.5px}
+ul.key li{padding:5px 0;border-bottom:1px dotted #d6d0c2}
+ul.key .a{font-weight:bold}
+ul.key .y{color:#2f6b4f}
+ul.key .n{color:#9c4a2b}
+select{width:100%;font-family:inherit;font-size:15px;padding:9px;border:1px solid #8c8676;background:#fff;border-radius:2px}
+#score{font-size:13.5px;margin-top:10px}
+#score .big{font-size:20px;font-weight:bold}
+ul.miss{margin:8px 0 0;padding-left:1.2em;font-size:12.5px;color:#64615a}
+ 
+footer{font-size:11.5px;color:#6a675d;line-height:1.85;margin-top:22px;border-top:1px solid #d6d0c2;padding-top:12px}
+footer ul{margin:4px 0 10px;padding-left:1.2em}
+.hide{display:none}
+@media(max-width:360px){ .ans .pref{font-size:28px} .q{font-size:16.5px} }
+</style>
+</head>
+<body>
+<div id="page">
+ 
+<h1>生きもの縛り 出身地あて</h1>
+<p class="sub">動物の話だけで、あなたの出身地を当てます</p>
+<p class="since">2026/12/06 公開　質問67問</p>
+ 
+<!-- トップ -->
+<div id="start">
+  <p>「はい／いいえ／わからない」で答えていくだけです。<br>8問目あたりから当たりはじめて、長くても15問で打ち切ります。</p>
+  <p class="note">動物だけにしてあります。虫・鳥・魚・けもの・ダニ、あと恐竜の化石くらいまで。</p>
+ 
+  <h2>たとえばこんな質問</h2>
+  <ul class="ex">
+    <li>よく聞くセミはクマゼミですか？</li>
+    <li>カササギが身近にいますか？</li>
+    <li>SFTSの患者が出ている地域ですか？</li>
+    <li>ツキノワグマがいますか？</li>
+    <li>養蚕が盛んでしたか？</li>
+  </ul>
+  <p class="note">カササギとオナガは入れたくて入れました。</p>
+ 
+  <button class="b go" id="go">はじめる</button>
+</div>
+ 
+<!-- 質問 -->
+<div id="quiz" class="hide">
+  <div id="qbox">
+    <div class="status"><span id="count"></span><span id="remain"></span></div>
+    <div class="gauge"><i id="fill" style="width:0%"></i></div>
+    <div class="qno" id="qno"></div>
+    <p class="q" id="qtext"></p>
+    <p class="qh hide" id="qhint"></p>
+    <button class="b yes" data-a="y">はい</button>
+    <button class="b" data-a="n">いいえ</button>
+    <button class="b" data-a="?">わからない・どちらとも言える</button>
+    <div class="row">
+      <button class="txt" id="back">← ひとつ戻る</button>
+      <button class="txt" id="finish">ここまでで判定する</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- 結果 -->
+<div id="result" class="hide">
+  <div class="ans">
+    <div class="lab">あなたの出身地は</div>
+    <div class="pref" id="rname"></div>
+    <div class="reg" id="rregion"></div>
+  </div>
+  <div class="conf">確信度 <b id="rconf"></b></div>
+  <div class="gauge"><i id="rfill"></i></div>
+ 
+  <h2>次に近かった候補</h2>
+  <table id="others"></table>
+ 
+  <h2>決め手になった答え</h2>
+  <ul class="key" id="why"></ul>
+ 
+  <h2>答え合わせ</h2>
+  <select id="truth"><option value="">実際の出身地を選ぶ…</option></select>
+  <div id="score"></div>
+ 
+  <hr>
+  <button class="b sm" id="more">もう少し質問して精度を上げる</button>
+  <button class="b sm" id="again">はじめからやりなおす</button>
+</div>
+ 
+<footer>
+  <b>ことわり</b>
+  <ul>
+    <li>分布も特産も「だいたいの傾向」です。あとリサーチもだいだいです。外れたらごめん。</li>
+    <li>SFTSは2026年4月末までの届出状況にしたがいました。</li>
+    <li>クマゼミの自然分布の東限は神奈川県あたり、という説をとっています。東京や千葉で鳴いているものは植木について来た個体の子孫とされてるらしい（
+知らんけど）</li>
+    <li>マングースは防除事業が進んで、今はもう野外にほとんどいません。「定着していた地域か」という聞き方にしています。</li>
+  </ul>
+  <b>更新履歴</b>
+  <ul>
+    <li>2026/12/06　カササギ・オナガ・ワラスボなどを追加（67問）</li>
+    <li>2026/12/13　公開（73問）</li>
+  </ul>
+</footer>
+ 
+</div>
+<script>
+/* 生きもの縛り 出身地あて — 判定部分 */
+const PREFS = [
+  ["北海道","北海道"],["青森県","東北"],["岩手県","東北"],["宮城県","東北"],["秋田県","東北"],["山形県","東北"],["福島県","東北"],
+  ["茨城県","関東"],["栃木県","関東"],["群馬県","関東"],["埼玉県","関東"],["千葉県","関東"],["東京都","関東"],["神奈川県","関東"],
+  ["新潟県","中部"],["富山県","中部"],["石川県","中部"],["福井県","中部"],["山梨県","中部"],["長野県","中部"],["岐阜県","中部"],["静岡県","中部"],["愛知県","中部"],
+  ["三重県","近畿"],["滋賀県","近畿"],["京都府","近畿"],["大阪府","近畿"],["兵庫県","近畿"],["奈良県","近畿"],["和歌山県","近畿"],
+  ["鳥取県","中国"],["島根県","中国"],["岡山県","中国"],["広島県","中国"],["山口県","中国"],
+  ["徳島県","四国"],["香川県","四国"],["愛媛県","四国"],["高知県","四国"],
+  ["福岡県","九州"],["佐賀県","九州"],["長崎県","九州"],["熊本県","九州"],["大分県","九州"],["宮崎県","九州"],["鹿児島県","九州"],["沖縄県","沖縄"]
+];
+ 
+/* y=はい / m=地域による・微妙 / 残りはいいえ */
+const QS = [
+  { t:"夏にいちばん耳につくセミは、シャシャシャと鳴くクマゼミですか？",
+    hint:"アブラゼミのジージーのほうが主役なら「いいえ」。",
+    y:["三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県","愛知県"],
+    m:["静岡県","岐阜県","神奈川県","東京都","千葉県"] },
+ 
+  { t:"白と黒のカササギ（カチガラス）が身近にいますか？",
+    hint:"カラスより細身で尾が長い白黒の鳥。見たことがなければ「いいえ」で大丈夫です。",
+    y:["佐賀県","福岡県"], m:["熊本県","長崎県","大分県","北海道","新潟県"] },
+ 
+  { t:"水色の長い尾をしたオナガが身近にいますか？",
+    hint:"グェーイと濁った声で鳴く鳥。西日本ではまず見られません。",
+    y:["福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","山梨県","長野県","新潟県","静岡県"],
+    m:["宮城県","岩手県","山形県","富山県","石川県","福井県","岐阜県","愛知県"] },
+ 
+  { t:"野生のヒグマがいますか？", y:["北海道"] },
+ 
+  { t:"野生のツキノワグマがいますか？",
+    y:["青森県","岩手県","宮城県","秋田県","山形県","福島県","栃木県","群馬県","埼玉県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","三重県","滋賀県","京都府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県"],
+    m:["茨城県","東京都","神奈川県","愛知県","大阪府","山口県","徳島県","高知県"] },
+ 
+  { t:"ハブ（マムシ以外の強い毒ヘビ）が身近にいますか？", y:["沖縄県","鹿児島県"] },
+ 
+  { t:"マダニが媒介するSFTSの患者が出ている地域ですか？",
+    hint:"届出のある都道府県かどうか。2026年4月末までに届出ゼロなのは12県だけです。",
+    y:["静岡県","愛知県","三重県","京都府","大阪府","兵庫県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県"],
+    m:["北海道","茨城県","栃木県","神奈川県","富山県","石川県","福井県","山梨県","岐阜県","滋賀県","奈良県","沖縄県"] },
+ 
+  { t:"カイコを飼う養蚕が盛んで、絹の産地として知られていますか？",
+    y:["群馬県","長野県","埼玉県","山梨県","福島県","山形県"],
+    m:["栃木県","茨城県","岩手県","宮城県","新潟県","愛知県","石川県","福井県","京都府","滋賀県"] },
+ 
+  { t:"タンチョウが野生で繁殖していますか？", y:["北海道"] },
+ 
+  { t:"野生復帰したトキが飛んでいますか？", y:["新潟県"], m:["島根県","石川県"] },
+ 
+  { t:"野生復帰したコウノトリの一大拠点がありますか？", y:["兵庫県"], m:["福井県","千葉県","徳島県","鳥取県","島根県","福岡県"] },
+ 
+  { t:"イエネコではない野生のヤマネコがいますか？", y:["沖縄県","長崎県"] },
+ 
+  { t:"ライチョウが高山帯にいますか？", y:["富山県","長野県","岐阜県"], m:["新潟県","山梨県","静岡県"] },
+ 
+  { t:"オオサンショウウオが自然分布していますか？",
+    hint:"放流や移入ではなく、もともといるかどうか。",
+    y:["岐阜県","三重県","滋賀県","京都府","兵庫県","奈良県","鳥取県","島根県","岡山県","広島県","山口県","大分県"],
+    m:["愛知県","大阪府","和歌山県","徳島県","愛媛県","高知県","福岡県","熊本県","宮崎県"] },
+ 
+  { t:"野生のニホンザルがいますか？",
+    y:["青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県"] },
+ 
+  { t:"野生のニホンリスがいますか？",
+    hint:"九州ではすでに絶滅、北海道にいるのはエゾリス・エゾシマリスで別種です。",
+    y:["青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県"] },
+ 
+  { t:"ニホンカモシカが山にいますか？",
+    y:["岩手県","宮城県","秋田県","山形県","福島県","栃木県","群馬県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","三重県","滋賀県","京都府","奈良県","鳥取県","岡山県","徳島県","愛媛県","高知県","熊本県","大分県","宮崎県"],
+    m:["青森県","茨城県","埼玉県","東京都","神奈川県","愛知県","兵庫県","和歌山県","島根県","広島県","山口県","福岡県"] },
+ 
+  { t:"エゾリスやエゾシマリスが身近にいますか？", y:["北海道"] },
+ 
+  { t:"流氷とともにアザラシやクリオネがやってきますか？", y:["北海道"] },
+ 
+  { t:"外来のキョン（小型のシカ）が野生化して増えていますか？", y:["千葉県"], m:["東京都"] },
+ 
+  { t:"持ち込まれたマングースが野外に定着していた地域ですか？", y:["沖縄県","鹿児島県"] },
+ 
+  { t:"アマミノクロウサギのような、その島だけの原始的な動物がいますか？", y:["鹿児島県"] },
+ 
+  { t:"サンゴ礁が広がって、熱帯の魚が普通に見られますか？", y:["沖縄県"], m:["鹿児島県","東京都"] },
+ 
+  { t:"本土から千キロ離れた海洋島があって、固有の生きものだらけですか？",
+    hint:"小笠原のような島のことです。", y:["東京都"] },
+ 
+  { t:"温泉に浸かるニホンザルで世界的に有名な場所がありますか？", y:["長野県"] },
+ 
+  { t:"サルの大群を餌づけして観光地にしている山がありますか？", y:["大分県"], m:["京都府","愛知県","鹿児島県","香川県"] },
+ 
+  { t:"ニホンカワウソが最後に確認された地ですか？", y:["高知県"], m:["愛媛県"] },
+ 
+  { t:"クニマスなど、絶滅したはずの魚が再発見された湖がありますか？", y:["山梨県"] },
+ 
+  { t:"ムサシトミヨのような、世界でそこにしかいない淡水魚がいますか？",
+    hint:"湧き水の川にすむトゲウオの仲間です。", y:["埼玉県"] },
+ 
+  { t:"琵琶湖の固有種（ビワマスなど）がいますか？", y:["滋賀県"] },
+ 
+  { t:"都市の川に天然記念物の淡水魚イタセンパラがいますか？", y:["大阪府"], m:["富山県","岐阜県"] },
+ 
+  { t:"天然記念物の淡水魚アユモドキがいますか？", y:["京都府","岡山県"] },
+ 
+  { t:"山あいの湖でヒメマスやマスの釣りが名物になっていますか？", y:["栃木県"], m:["北海道","青森県","長野県","山梨県","秋田県"] },
+ 
+  { t:"街なかを野生のシカが普通に歩いていますか？", y:["奈良県"], m:["広島県"] },
+ 
+  { t:"カブトガニの繁殖地がありますか？", y:["岡山県","山口県","佐賀県","福岡県"], m:["長崎県","大分県","熊本県","愛媛県","広島県"] },
+ 
+  { t:"ムツゴロウなど、有明海の干潟の生きものが身近ですか？", y:["佐賀県","熊本県"], m:["福岡県","長崎県"] },
+ 
+  { t:"ワラスボ（エイリアンのような顔の干潟の魚）を食べますか？",
+    y:["佐賀県"], m:["福岡県","熊本県","長崎県"] },
+ 
+  { t:"サバを生で食べる文化がありますか？",
+    hint:"ごまさばなど。アニサキスが怖くて焼く地域なら「いいえ」。",
+    y:["福岡県"], m:["大分県","長崎県","佐賀県","宮崎県"] },
+ 
+  { t:"アンコウ（どぶ汁などの冬の魚）が名物ですか？", y:["茨城県"], m:["福島県","宮城県","山口県","島根県","青森県"] },
+ 
+  { t:"シジミの漁獲が日本有数ですか？", y:["島根県","青森県"], m:["茨城県","北海道"] },
+ 
+  { t:"ホタルイカが名物ですか？", y:["富山県"], m:["兵庫県","石川県","新潟県"] },
+ 
+  { t:"寒ブリの一大漁場ですか？", y:["富山県","石川県"], m:["新潟県","鳥取県","島根県","長崎県"] },
+ 
+  { t:"ズワイガニ（越前ガニ・松葉ガニ）が特産ですか？", y:["福井県","鳥取県","兵庫県"], m:["石川県","島根県","京都府","新潟県","富山県"] },
+ 
+  { t:"国内でほぼ唯一のサクラエビ漁がありますか？", y:["静岡県"] },
+ 
+  { t:"海女さんの素潜り漁（アワビ・サザエ）が盛んですか？", y:["三重県"], m:["石川県","千葉県","徳島県","福井県","長崎県","静岡県"] },
+ 
+  { t:"ホタテの養殖・漁獲が盛んですか？", y:["北海道","青森県"], m:["岩手県","宮城県"] },
+ 
+  { t:"カキ（牡蠣）の養殖が特に有名ですか？", y:["広島県","宮城県"], m:["岡山県","兵庫県","岩手県","三重県","北海道","福岡県","長崎県"] },
+ 
+  { t:"アコヤ真珠の養殖が有名ですか？", y:["三重県","愛媛県","長崎県"] },
+ 
+  { t:"トラフグの扱いで日本一ですか？", y:["山口県"], m:["長崎県","石川県","兵庫県","大分県","佐賀県"] },
+ 
+  { t:"カツオの一本釣りやカツオのたたきが名物ですか？", y:["高知県"], m:["静岡県","宮崎県","鹿児島県","三重県"] },
+ 
+  { t:"ウナギの養殖が盛んですか？", y:["鹿児島県","愛知県","宮崎県"], m:["静岡県","高知県","徳島県"] },
+ 
+  { t:"ハマチ（ブリ）の養殖が盛んですか？", y:["香川県","愛媛県","鹿児島県","大分県"], m:["長崎県","高知県","熊本県","三重県"] },
+ 
+  { t:"ワカメやアワビなど、リアス海岸の磯の幸が特産ですか？", y:["岩手県","宮城県"], m:["青森県","三重県","徳島県","愛媛県"] },
+ 
+  { t:"ハタハタが県の魚として親しまれていますか？", y:["秋田県"], m:["鳥取県","兵庫県","山形県","新潟県"] },
+ 
+  { t:"クラゲの展示数が世界一という水族館がありますか？", y:["山形県"] },
+ 
+  { t:"マガンやハクチョウが越冬する国内最大級の湿地がありますか？", y:["宮城県"], m:["新潟県","茨城県","福島県","島根県","青森県","山形県","北海道"] },
+ 
+  { t:"ウミガメの産卵地として有名な海岸がありますか？", y:["徳島県","宮崎県","鹿児島県","和歌山県"], m:["高知県","静岡県","千葉県","沖縄県","三重県","愛知県","東京都"] },
+ 
+  { t:"クジラ漁の歴史が古い町がありますか？", y:["和歌山県"], m:["山口県","千葉県","宮城県","北海道","長崎県","高知県"] },
+ 
+  { t:"鵜飼い（ウミウを使ったアユ漁）が行われていますか？", y:["岐阜県"], m:["愛知県","京都府","大分県","山口県","愛媛県","福岡県"] },
+ 
+  { t:"肉用牛（和牛）の飼育頭数が全国トップクラスですか？", y:["鹿児島県","宮崎県","北海道","熊本県"], m:["岩手県","栃木県","岡山県","兵庫県","長崎県","大分県"] },
+ 
+  { t:"ブロイラー（肉用鶏）の飼育が全国トップ3ですか？", y:["宮崎県","鹿児島県","岩手県"], m:["青森県","北海道","徳島県"] },
+ 
+  { t:"地鶏のブランドが全国的に知られていますか？", y:["徳島県","秋田県","愛知県"], m:["宮崎県","鹿児島県","香川県","青森県","岐阜県"] },
+ 
+  { t:"豚の飼育頭数が全国トップクラスですか？", y:["鹿児島県","宮崎県","千葉県","群馬県","北海道"], m:["茨城県","岩手県","青森県","栃木県","熊本県","愛知県"] },
+ 
+  { t:"ウズラの卵の生産が日本一ですか？", y:["愛知県"] },
+ 
+  { t:"馬肉（馬刺し）の生産・消費が日本一ですか？", y:["熊本県"], m:["福島県","青森県","長野県"] },
+ 
+  { t:"恐竜の化石がたくさん見つかっていますか？", y:["福井県"], m:["熊本県","北海道","岩手県","兵庫県","石川県","群馬県"] },
+ 
+  { t:"シラス漁が盛んですか？", y:["静岡県","愛知県","兵庫県","神奈川県"], m:["和歌山県","茨城県","千葉県","徳島県"] }
+];
+ 
+const NAMES = PREFS.map(p => p[0]);
+const PY = 0.93, PM = 0.5, PN = 0.07;
+ 
+function buildMatrix() {
+  const bad = [];
+  const M = QS.map(q => {
+    const row = new Array(NAMES.length).fill(PN);
+    (q.y || []).forEach(n => { const i = NAMES.indexOf(n); if (i < 0) bad.push(n); else row[i] = PY; });
+    (q.m || []).forEach(n => { const i = NAMES.indexOf(n); if (i < 0) bad.push(n); else row[i] = PM; });
+    return row;
+  });
+  return { M, bad };
+}
+ 
+const ent = p => p.reduce((s, v) => v > 0 ? s - v * Math.log2(v) : s, 0);
+ 
+function normalize(p) {
+  const s = p.reduce((a, b) => a + b, 0);
+  return s > 0 ? p.map(v => v / s) : p.map(() => 1 / p.length);
+}
+ 
+function update(prior, row, ans) {
+  if (ans === '?') return prior.slice();
+  return normalize(prior.map((v, i) => v * (ans === 'y' ? row[i] : 1 - row[i])));
+}
+ 
+/* 次の質問＝いちばん候補が割れるもの */
+function pick(prior, M, asked) {
+  let best = -1, bestG = -1;
+  const H = ent(prior);
+  for (let q = 0; q < M.length; q++) {
+    if (asked.has(q)) continue;
+    const row = M[q];
+    const py = prior.reduce((s, v, i) => s + v * row[i], 0);
+    if (py < 0.001 || py > 0.999) continue;
+    const g = H - (py * ent(update(prior, row, 'y')) + (1 - py) * ent(update(prior, row, 'n')));
+    if (g > bestG) { bestG = g; best = q; }
+  }
+  return best;
+}
+ 
+if (typeof module !== 'undefined') module.exports = { PREFS, QS, NAMES, buildMatrix, pick, update, PY, PM, PN };
+(function(){
+  const { M, bad } = buildMatrix();
+  if (bad.length) console.warn("県名まちがい", bad);
+ 
+  const MINQ = 8, MAXQ = 15, EXTRA = 4;
+  const $ = s => document.querySelector(s);
+  const el = {
+    start:$("#start"), quiz:$("#quiz"), result:$("#result"),
+    count:$("#count"), remain:$("#remain"), fill:$("#fill"), qno:$("#qno"),
+    qtext:$("#qtext"), qhint:$("#qhint"),
+    rname:$("#rname"), rregion:$("#rregion"), rconf:$("#rconf"), rfill:$("#rfill"),
+    others:$("#others"), why:$("#why"), truth:$("#truth"), score:$("#score")
+  };
+ 
+  let prior, asked, log, cap, curQ;
+ 
+  function reset(){
+    prior = new Array(NAMES.length).fill(1 / NAMES.length);
+    asked = new Set(); log = []; cap = MAXQ;
+  }
+ 
+  function show(which){
+    ["start","quiz","result"].forEach(k => el[k].classList.toggle("hide", k !== which));
+    window.scrollTo(0, 0);
+  }
+ 
+  const alive = () => prior.filter(v => v > 0.004).length;
+  const label = a => a === "y" ? "はい" : a === "n" ? "いいえ" : "わからない";
+ 
+  function nextQ(){
+    if (asked.size >= cap) return done();
+    const q = pick(prior, M, asked);
+    if (q < 0) return done();
+    curQ = q;
+    const d = QS[q];
+    el.count.textContent = (asked.size + 1) + "問目";
+    el.remain.textContent = "のこり候補 " + alive() + "／47";
+    el.fill.style.width = Math.min(100, (asked.size / MINQ) * 100) + "%";
+    el.qno.textContent = "Q" + (asked.size + 1);
+    el.qtext.textContent = d.t;
+    el.qhint.textContent = d.hint || "";
+    el.qhint.classList.toggle("hide", !d.hint);
+    $("#back").style.visibility = log.length ? "visible" : "hidden";
+    show("quiz");
+  }
+ 
+  function answer(a){
+    log.push({ q: curQ, a, before: prior.slice() });
+    asked.add(curQ);
+    prior = update(prior, M[curQ], a);
+    if (asked.size >= cap || (asked.size >= MINQ && Math.max(...prior) >= 0.85)) done();
+    else nextQ();
+  }
+ 
+  function done(){
+    const rank = prior.map((v,i) => ({ i, name:NAMES[i], region:PREFS[i][1], p:v }))
+                      .sort((a,b) => b.p - a.p);
+    const w = rank[0];
+    el.rname.textContent = w.name;
+    el.rregion.textContent = w.region + "地方　" + log.length + "問で判定";
+    el.rconf.textContent = (w.p * 100).toFixed(1) + "%";
+    el.rfill.style.width = Math.max(2, w.p * 100) + "%";
+ 
+    el.others.innerHTML = rank.slice(1,4)
+      .map(r => `<tr><td>${r.name}</td><td class="p">${(r.p*100).toFixed(1)}%</td></tr>`).join("");
+ 
+    const keys = log.filter(L => L.a !== "?").map(L => {
+      const row = M[L.q];
+      const pw  = L.a === "y" ? row[w.i] : 1 - row[w.i];
+      const avg = row.reduce((s,v) => s + (L.a === "y" ? v : 1 - v), 0) / row.length;
+      return { ...L, g: Math.log2(pw / avg) };
+    }).sort((a,b) => b.g - a.g).slice(0,4);
+ 
+    el.why.innerHTML = keys.length
+      ? keys.map(k => `<li><span class="a ${k.a}">${label(k.a)}</span>　${QS[k.q].t}</li>`).join("")
+      : `<li>「わからない」ばかりで、決め手がありませんでした</li>`;
+ 
+    if (!el.truth.dataset.ready) {
+      el.truth.insertAdjacentHTML("beforeend", PREFS.map(p => `<option>${p[0]}</option>`).join(""));
+      el.truth.dataset.ready = "1";
+    }
+    el.truth.value = ""; el.score.innerHTML = "";
+    show("result");
+  }
+ 
+  function grade(){
+    const name = el.truth.value;
+    if (!name) { el.score.innerHTML = ""; return; }
+    const t = NAMES.indexOf(name);
+    let hit = 0, used = 0; const miss = [];
+    log.forEach(L => {
+      if (L.a === "?") return;
+      used++;
+      const p = M[L.q][t];
+      if ((L.a === "y" && p >= 0.5) || (L.a === "n" && p <= 0.5)) hit++;
+      else miss.push(`「${label(L.a)}」${QS[L.q].t}`);
+    });
+    const rank = prior.map((v,i) => ({ name:NAMES[i], p:v })).sort((a,b) => b.p - a.p);
+    const place = rank.findIndex(r => r.name === name) + 1;
+    el.score.innerHTML =
+      `${name}との一致 <span class="big">${used ? Math.round(hit/used*100) : 0}%</span>（${hit}/${used}問）　${place}位／確信度 ${(rank[place-1].p*100).toFixed(1)}%` +
+      (miss.length
+        ? `<ul class="miss">${miss.slice(0,6).map(m => `<li>${m}</li>`).join("")}${miss.length>6?`<li>ほか${miss.length-6}件</li>`:""}</ul>`
+        : `<div class="note" style="margin-top:6px">答えが全部${name}の特徴と一致していました。</div>`);
+  }
+ 
+  $("#go").addEventListener("click", () => { reset(); nextQ(); });
+  $("#again").addEventListener("click", () => { reset(); nextQ(); });
+  $("#more").addEventListener("click", () => { cap = asked.size + EXTRA; nextQ(); });
+  $("#back").addEventListener("click", () => {
+    const last = log.pop(); if (!last) return;
+    prior = last.before; asked.delete(last.q); nextQ();
+  });
+  $("#finish").addEventListener("click", () => { if (log.length) done(); });
+  el.truth.addEventListener("change", grade);
+  document.querySelectorAll("[data-a]").forEach(b =>
+    b.addEventListener("click", () => answer(b.dataset.a)));
+})();
+</script>
+</body>
+</html>
